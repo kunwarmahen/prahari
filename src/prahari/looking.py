@@ -33,6 +33,18 @@ last saved picture, and only the camera's stamp in it says when; asked
 to read that stamp, every local model tried made one up, and a wrong
 time on a reading is worse than none.
 
+THE SAME PICTURE IS THE SAME ANSWER. Many cameras keep a picture only
+when something moves, and Home Assistant hands back that last one: both
+of the house's did, a porch frame three hours old (a raccoon at 7:22 pm)
+and a front-yard frame five days old. So each watch keeps the
+fingerprint of its last picture, when it first came, and what the model
+said of it. The same picture again is not put to a model: the answer it
+already had is the look's -- cheaper, and a model never says two things
+about one picture. A quiet porch is not a broken one, so this is not a
+failure. ``STUCK_AFTER`` (two days) with no new picture is: a camera
+that has seen nothing move for that long is more likely asleep, offline
+or unplugged, and the look says so with since when.
+
 A THEN-TURN IS SAMAY'S DIRECT ROAD: ``yantra --json --unattended``, its
 process group killed at the time limit, its tools confined to a work
 folder of the watch's own, and -- when this Prahari knows a Dvara -- its
@@ -67,6 +79,12 @@ STDERR_TAIL = 15
 
 #: What a yes/no question may be shown of the value.
 ASK_SHOWN = 4000
+
+#: The same picture this long after it first came is a camera that has
+#: stopped taking new ones. Long, because a camera that keeps a picture
+#: only on motion sends the same one all night; a quiet weekend at a side
+#: gate still reads as quiet, a camera off for days does not.
+STUCK_AFTER = 2 * 24 * 3600
 
 
 class RunnerMissing(RuntimeError):
@@ -234,11 +252,16 @@ class Roads:
     accounts. So a guest's watch reads the guest's mail, and never the
     owner's."""
 
-    def __init__(self, direct: Caller, dvara=None, seer=None) -> None:
+    def __init__(self, direct: Caller, dvara=None, seer=None,
+                 frames: Path | None = None, clock=None) -> None:
         self.direct = direct
         self.dvara = dvara
         #: Who looks at a picture for a ``see`` pick (an Asker).
         self.seer = seer
+        #: Where each watch's last picture's fingerprint is kept (None: not
+        #: kept, so a frozen camera goes unnoticed -- tests and previews).
+        self.frames = Path(frames) if frames is not None else None
+        self.clock = clock or (lambda: __import__("time").time())
 
     def call(self, watch: Watch, *, granted: bool = True) -> Called:
         called = self._road(watch, granted)
@@ -265,12 +288,77 @@ class Roads:
                 "this look asks a model what it sees, and the check answered with no "
                 f"picture ({(called.text or 'nothing')[:120]!r}); a see pick needs a tool "
                 "that answers with one, like a camera's camera_snapshot"))
+        picture = called.pictures[0]
+        last = self._last_frame(watch, picture)
+        if last.get("since") is not None:
+            stuck = self._stuck(last)
+            if stuck:
+                return Called(ok=False, detail=stuck)
+            if last.get("question") == question and last.get("answer"):
+                return Called(ok=True, text=last["answer"], needs=called.needs,
+                              busy=called.busy)
         if self.seer is None:
             return Called(ok=False, detail="nobody here can look at a picture")
-        answer, _cost, why = self.seer.see(watch, question, called.pictures[0])
+        answer, _cost, why = self.seer.see(watch, question, picture)
         if answer is None:
             return Called(ok=False, detail=f"the model didn't say what it sees: {why}")
+        self._keep_frame(watch, picture, last.get("since"), question, answer)
         return Called(ok=True, text=answer, needs=called.needs, busy=called.busy)
+
+    # -- the last picture, by its fingerprint ------------------------------------
+
+    def _frame_file(self, watch: Watch) -> Path | None:
+        if self.frames is None or not watch.id:
+            return None
+        return self.frames / watch.id / "frame.json"
+
+    @staticmethod
+    def _mark(picture: dict) -> str:
+        import hashlib
+        return hashlib.sha256(str(picture.get("data") or "").encode()).hexdigest()[:32]
+
+    def _last_frame(self, watch: Watch, picture: dict) -> dict:
+        """What was kept of the last picture, when this one is the same
+        picture ({} when it is new, or nothing was kept)."""
+        kept = self._frame_file(watch)
+        if kept is None:
+            return {}
+        try:
+            last = json.loads(kept.read_text())
+        except (OSError, ValueError):
+            return {}
+        return last if isinstance(last, dict) and last.get("mark") == self._mark(picture) \
+            else {}
+
+    def _keep_frame(self, watch: Watch, picture: dict, since, question: str,
+                    answer: str) -> None:
+        """A new picture starts its time; the same one keeps its first.
+        A fingerprint that can't be kept is no reason to fail a look."""
+        kept = self._frame_file(watch)
+        if kept is None:
+            return
+        try:
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            kept.write_text(json.dumps({
+                "mark": self._mark(picture),
+                "since": float(since) if since is not None else float(self.clock()),
+                "question": question, "answer": answer}))
+        except OSError:
+            pass
+
+    def _stuck(self, last: dict) -> str:
+        """Words for a camera with no new picture for STUCK_AFTER, else ""."""
+        from datetime import datetime
+        since = float(last["since"])
+        held = float(self.clock()) - since
+        if held < STUCK_AFTER:
+            return ""
+        when = datetime.fromtimestamp(since).astimezone().strftime("%a %d %b %H:%M")
+        hours = int(held // 3600)
+        days, hours = divmod(hours, 24)
+        return (f"the camera hasn't sent a new picture since {when} ({days} days {hours} h): "
+                "it may be asleep, offline or unplugged, so what it shows isn't now and no "
+                "model was asked")
 
 
 class Asker:

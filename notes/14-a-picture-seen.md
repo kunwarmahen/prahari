@@ -97,6 +97,33 @@ name in `PRAHARI_SEE_MODEL` for a camera watch. Try a question on
   five days before the run. Home Assistant answers the camera proxy with
   whatever the integration last stored. A reading of a camera that only
   saves a frame on motion says what the last motion looked like.
+* **The same picture is the same answer.** Both of the house's cameras
+  turned out to keep a picture only when something moves. Two looks at
+  each, half a minute apart, gave byte-for-byte the same frame, and the
+  frames carried the cameras' own stamps: the porch's *07:22:35 PM* (a
+  raccoon on the patio) taken at 10:38 pm, the front yard's *04:43 PM*.
+  So a look keeps its picture's fingerprint, when that picture first
+  came and what the model said of it (`frame.json`, beside `seen.jpg`).
+  The same picture again isn't put to a model: the last answer is the
+  look's. A quiet patio is not a broken camera, so that is no failure.
+  Two days with no new picture is: the look fails, saying *the camera
+  hasn't sent a new picture since Wed 18 Nov 19:22 (2 days 3 h)*, and
+  three failed looks pause the watch like any other. The two days count
+  from the first look that saw the picture, not from when the camera took
+  it, because Prahari can't read the stamp.
+
+  The real porch, twice, `gemma4:12b`, a scratch folder:
+
+  ```
+  look 1: ok=True 21.1s -> Yes, a cat.
+  look 2: ok=True 7.7s -> Yes, a cat.
+  {"mark": "29953fa4…", "since": 1795059728.3, "question": "Is there an animal
+   on the patio? Answer yes or no, then what.", "answer": "Yes, a cat."}
+  ```
+
+  The second look was the camera alone; the model's 13 seconds were
+  saved. (It is a raccoon. The model is still the weak part: try a
+  question with `preview` first.)
 * **No date is asked of the model.** We tried asking it to read the
   camera's stamp. All three models made one up (*Nov 05 2024*,
   *09/01/2012*, *07-07-2026*). A wrong time on a reading is worse than
@@ -126,4 +153,8 @@ Only a `see` pick asks for a picture, on the direct road
 answer becomes what the look said. No picture, or no answer, is a failed
 look that says why. A failed look isn't put to a model. The picture goes
 with `--image`, the model as named, every tool off, and the picture's own
-words are not orders.
+words are not orders. The same picture again is the answer it had, with
+no model asked; a new picture, or a changed question, is asked again;
+two days of one picture is a failed look that says since when, a day is
+still quiet; each watch keeps its own; with nowhere to keep it, every
+look asks.

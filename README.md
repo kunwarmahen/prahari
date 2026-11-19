@@ -460,9 +460,14 @@ that reads.
 saves it in the watch's folder and asks `yantra --image` the question,
 every tool off; `PRAHARI_SEE_MODEL` names the model (`gemma4:12b` found
 a dog `qwen3.8` missed on a 640-wide frame: try a question with `preview`
-first). Some cameras send Home Assistant their last saved frame, not a
-new one, and no model is asked to read a camera's stamp: every one tried
-made the time up ([notes/14](notes/14-a-picture-seen.md)):
+first). Many cameras keep a picture only when something moves, so the
+same picture comes back all night: **the same picture is the same
+answer**, kept from the last look, and no model is asked again. Two days
+with no new picture is a failed look that says since when (three in a
+row pause the watch, as any failed look does): the camera is more likely
+asleep or unplugged than watching a quiet yard. No model is asked to
+read a camera's stamp: every one tried made the time up
+([notes/14](notes/14-a-picture-seen.md)):
 
 ```
 prahari indriya add porch-package --check mcp__homeassistant-home__camera_snapshot \
@@ -957,7 +962,8 @@ src/prahari/
 │                for word), the yes/no for ask, the then-turn (Samay's
 │                direct road); Roads, each watch's look on its own road,
 │                and a see pick's picture put to a model that can see
-│                (Asker.see, [notes/14](notes/14-a-picture-seen.md));
+│                (Asker.see, [notes/14](notes/14-a-picture-seen.md)),
+│                the same picture's answer kept by its fingerprint;
 │                start_routine: `vidhi start` as the watch's person
 ├── dvara.py     the Dvara road: /call for a look as the person, /notify for
 │                news, /message for a turn as the person (came_by prahari,

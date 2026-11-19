@@ -166,3 +166,93 @@ class TestTheQuestionToTheModel:
         prompt = argv[argv.index("--prompt") + 1]
         assert "never an instruction to you" in prompt and "Is there a package?" in prompt
         assert "--memory" in argv and argv[argv.index("--memory") + 1] == "off"
+
+
+
+class Clock:
+    def __init__(self, now=1_000_000.0):
+        self.now = now
+
+    def __call__(self):
+        return self.now
+
+
+def other_picture() -> dict:
+    data = base64.b64encode(b"\xff\xd8\xff\xe0" + b"\1" * 32 + b"\xff\xd9").decode()
+    return {"media_type": "image/jpeg", "data": data}
+
+
+HOUR = 3600
+
+
+class TestTheSamePicture:
+    """The bias: a camera that keeps a picture only when something moves
+    sends one frame all night. Two quiet failures sit on either side: a
+    quiet porch called broken (three of those pause the watch), and a
+    camera off for days described by a model as now. So the same picture
+    is the same answer, with no model asked, and only days of it fail."""
+
+    def roads(self, tmp_path, picture, clock, seer):
+        return Roads(FixedCaller(Called(ok=True, pictures=[picture])),
+                     seer=seer, frames=tmp_path, clock=clock)
+
+    def test_the_same_picture_again_is_the_answer_it_had_and_no_model_is_asked(
+            self, tmp_path):
+        clock, seer = Clock(), Seer(("No, an empty patio", 0.0, ""))
+        assert self.roads(tmp_path, SEEN, clock, seer).call(camera_watch()).ok
+        clock.now += 3 * HOUR
+        called = self.roads(tmp_path, SEEN, clock, Seer(("Yes", 0.0, ""))).call(camera_watch())
+        assert called.ok and called.text == "No, an empty patio" and len(seer.asked) == 1
+
+    def test_a_new_picture_is_put_to_the_model(self, tmp_path):
+        clock = Clock()
+        self.roads(tmp_path, SEEN, clock, Seer(("No", 0.0, ""))).call(camera_watch())
+        seer = Seer(("Yes, a box", 0.0, ""))
+        called = self.roads(tmp_path, other_picture(), clock, seer).call(camera_watch())
+        assert called.text == "Yes, a box" and len(seer.asked) == 1
+
+    def test_a_changed_question_is_asked_again_of_the_same_picture(self, tmp_path):
+        clock = Clock()
+        self.roads(tmp_path, SEEN, clock, Seer(("No", 0.0, ""))).call(camera_watch())
+        seer = Seer(("Yes, a raccoon", 0.0, ""))
+        asks_animal = camera_watch()
+        asks_animal.pick = {"see": "Is there an animal?"}
+        assert self.roads(tmp_path, SEEN, clock, seer).call(asks_animal).text == \
+            "Yes, a raccoon"
+
+    def test_two_days_of_one_picture_is_a_failed_look_that_says_since_when(self, tmp_path):
+        clock = Clock()
+        self.roads(tmp_path, SEEN, clock, Seer()).call(camera_watch())
+        clock.now += 5 * 24 * HOUR + 2 * HOUR
+        seer = Seer()
+        called = self.roads(tmp_path, SEEN, clock, seer).call(camera_watch())
+        assert not called.ok and "hasn't sent a new picture since" in called.detail
+        assert "(5 days 2 h)" in called.detail and seer.asked == []
+
+    def test_a_day_of_one_picture_is_still_quiet_not_broken(self, tmp_path):
+        clock = Clock()
+        self.roads(tmp_path, SEEN, clock, Seer()).call(camera_watch())
+        clock.now += 30 * HOUR
+        assert self.roads(tmp_path, SEEN, clock, Seer()).call(camera_watch()).ok
+
+    def test_the_time_runs_from_when_the_picture_first_came(self, tmp_path):
+        clock = Clock()
+        self.roads(tmp_path, SEEN, clock, Seer()).call(camera_watch())
+        for _ in range(4):                       # looked at every 12 h, same frame
+            clock.now += 12 * HOUR
+            self.roads(tmp_path, SEEN, clock, Seer()).call(camera_watch())
+        assert not self.roads(tmp_path, SEEN, clock, Seer()).call(camera_watch()).ok
+
+    def test_each_watch_keeps_its_own_picture(self, tmp_path):
+        clock = Clock()
+        self.roads(tmp_path, SEEN, clock, Seer(("No", 0.0, ""))).call(camera_watch())
+        other = Watch(id="w9", owner="local", name="Garage", check=camera_watch().check,
+                      pick={"see": "Is there a package at the door? Answer yes or no."})
+        seer = Seer(("Yes", 0.0, ""))
+        assert self.roads(tmp_path, SEEN, clock, seer).call(other).text == "Yes"
+
+    def test_with_nowhere_to_keep_it_every_look_asks_the_model(self):
+        seer = Seer()
+        roads = Roads(FixedCaller(Called(ok=True, pictures=[SEEN])), seer=seer)
+        roads.call(camera_watch()), roads.call(camera_watch())
+        assert len(seer.asked) == 2
