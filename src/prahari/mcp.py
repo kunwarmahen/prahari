@@ -207,6 +207,10 @@ TOOLS: list[dict] = [
          "look_itself": {"type": "boolean", "description": (
              "true only when the person wants this watch to make its own call even "
              "though an indriya already makes it (by default it senses that one)")},
+         "untried": {"type": "boolean", "description": (
+             "a watch is made only when its first look works. true only when the "
+             "person wants it anyway because the site or phone is down for now; "
+             "never to get past a wrong address")},
          "wake": _WAKE, "renew": _RENEW,
          "then": {"type": "string"}, "routine": _ROUTINE,
          "routine_inputs": _ROUTINE_INPUTS,
@@ -512,7 +516,8 @@ class Tools:
             agent=self.agent, allow_tools=[str(g) for g in allow],
             max_per_day=int(args.get("max_per_day") or watches.DEFAULT_MAX_PER_DAY),
             created_via="agent", dvara=self.dvara if self.runner == "dvara" else None,
-            look_itself=bool(args.get("look_itself")), notes=(notes := []))
+            look_itself=bool(args.get("look_itself")), notes=(notes := []),
+            caller=self.caller, untried=args.get("untried") is True)
         said = f"Saved {made.id}: {made.name} -- {watches.sentence(made, self.store)}."
         if notes:
             said += " " + ". ".join(notes) + ". Tell the person."

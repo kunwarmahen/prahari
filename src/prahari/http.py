@@ -335,7 +335,8 @@ class Api:
                              "max_per_day"),
             created_via="page", dvara=self.dvara if runner == "dvara" else None,
             routine=str(body.get("routine") or ""),
-            routine_inputs=_filled(body.get("routine_inputs")))
+            routine_inputs=_filled(body.get("routine_inputs")),
+            caller=self.clock.caller, untried=body.get("untried") is True)
 
     def push(self, name: str, raw: bytes, kind: str,
              owners: set[str] | None = None) -> tuple[int, dict]:

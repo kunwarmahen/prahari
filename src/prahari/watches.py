@@ -212,10 +212,15 @@ def create(store: Store, *, name: str = "", check=None, listen: str = "", pick=N
            max_per_day: int = DEFAULT_MAX_PER_DAY, created_via: str = "cli",
            dvara=None, sense: str = "", home: set[str] | None = None,
            look_itself: bool = False, notes: list[str] | None = None,
-           routine: str = "", routine_inputs=None, wants_every: str = "") -> Watch:
+           routine: str = "", routine_inputs=None, wants_every: str = "",
+           caller=None, untried: bool = False) -> Watch:
     """A new watch. ``notes`` gathers what Prahari decided on the person's
     behalf, in words, for the caller to say: a watch on a call an indriya
-    already makes senses it instead (``look_itself`` says no)."""
+    already makes senses it instead (``look_itself`` says no).
+
+    TRIED BEFORE IT IS KEPT. With a ``caller``, the watch's own call is
+    made once first, and one that fails makes no watch (``_try_once``);
+    ``untried`` keeps it anyway."""
     if check and not sense and not look_itself and not wake and not renew:
         reader = _reader(store, owner, check, every, home, notes)
         if reader is not None:
@@ -291,7 +296,45 @@ def create(store: Store, *, name: str = "", check=None, listen: str = "", pick=N
         watch.next_at = parts["starts"] or iso(now_utc())
     if parts["renew"]:
         watch.renew_at = iso(now_utc())     # the sender is asked to start knocking
+    if caller is not None and not untried and parts["check"]:
+        _try_once(caller, watch, notes)
     return store.add(watch)
+
+
+def _try_once(caller, watch: Watch, notes: list[str] | None) -> None:
+    """Make a new watch's call once; WatchError when it fails.
+
+    A broken address used to be accepted, fail three looks, pause itself
+    and be found weeks later: the time to hear of it is while the person
+    is still there. It is made AS EVERY LOOK WILL BE, granted word for
+    word, because a preview can't try a tool that isn't read-only
+    (``web_fetch``) and the person has now accepted exactly this call.
+
+    ONLY A CALL THAT FAILED. A pick that finds nothing may be what the
+    watch waits for (the 9:45 bus isn't on the page yet); a phone in use
+    is no fault of the recipe; and a watch that starts later isn't tried
+    before its day."""
+    start = from_iso(watch.starts)
+    if start is not None and start > now_utc():
+        return
+    try:
+        called = caller.call(watch, granted=True)
+    except Exception as exc:  # noqa: BLE001 -- said, as the clock says it
+        raise WatchError(_not_made(watch, f"{type(exc).__name__}: {exc}")) from exc
+    if called.ok:
+        return
+    if called.busy:
+        if notes is not None:
+            notes.append(f"Not tried yet: {', '.join(called.busy)} is in use")
+        return
+    raise WatchError(_not_made(watch, called.detail or "it gave no answer"))
+
+
+def _not_made(watch: Watch, why: str) -> str:
+    why = " ".join(why.split())[:400]
+    return (f"not made: its first look failed, and every look would make this same call "
+            f"({watch.check['tool']}): {why} -- mend the check; or, when it is only down "
+            "for now, add it untried (--untried)")
 
 
 def _reader(store: Store, owner: str, check, every: str, home: set[str] | None,

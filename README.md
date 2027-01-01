@@ -807,6 +807,7 @@ Each one is there because of a way an unwatched watch goes wrong
 
 | | |
 |---|---|
+| **A watch is tried before it is kept** | its own call is made once, and one that fails makes no watch: a wrong address is heard of while you're there, not weeks later. A pick that finds nothing yet is fine. `--untried` makes it anyway, when the site is only down for now |
 | **The first look only learns** | a new "tell me about new mail" would otherwise fire on the whole inbox. A test on a value ("below 50") is about now, so if it's already true you hear at once |
 | **A test on a value fires on its edge** | "below 50" tells you once when the price goes under, not every three hours while it stays there |
 | **New is by key** | the same mail is news once, across restarts |

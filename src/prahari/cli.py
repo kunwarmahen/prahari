@@ -144,6 +144,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--look-itself", action="store_true", dest="look_itself",
                    help="make its own call even when an indriya already makes it "
                         "(by default it senses that indriya instead)")
+    p.add_argument("--untried", action="store_true",
+                   help="make it even when its first look fails (the site or phone is "
+                        "only down for now)")
     p.add_argument("--then", default="", metavar="PROMPT",
                    help="what the agent is asked when it fires (default: just tell you)")
     p.add_argument("--routine", default="", metavar="NAME",
@@ -514,7 +517,8 @@ def _dispatch(args, store: Store, state: Path) -> int:
             agent=args.agent, allow_tools=args.allow_tools, max_per_day=args.max_per_day,
             wait=args.wait, time_limit=args.time_limit,
             dvara=_dvara() if args.runner == "dvara" else None,
-            look_itself=args.look_itself, notes=(notes := []))
+            look_itself=args.look_itself, notes=(notes := []),
+            caller=_caller(state), untried=args.untried)
         if args.json_out:
             print(json.dumps({**watches.card(watch), "notes": notes}))
         else:

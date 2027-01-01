@@ -758,7 +758,13 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
       const body = { ...recipe(), name: form.elements.name.value,
                      asked: form.elements.asked.value, ...thenOf(form),
                      max_per_day: Number(form.elements.max_per_day.value || 10) };
-      await api("POST", "watches", body);
+      try { await api("POST", "watches", body); }
+      catch (err) {
+        // its first look failed: mend it, or the person keeps it as it is
+        if (!/^not made: its first look failed/.test(err.message) ||
+            !confirm(`${err.message}\n\nMake it anyway, without a look that worked?`)) throw err;
+        await api("POST", "watches", { ...body, untried: true });
+      }
       form.reset(); form.classList.add("hidden"); $("tried").classList.add("hidden");
       form.elements.then_kind[0].dispatchEvent(new Event("change"));
       await refresh();
