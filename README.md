@@ -1,5 +1,7 @@
 # prahari — tells your agent when something happens
 
+[![tests](https://github.com/kunwarmahen/prahari/actions/workflows/tests.yml/badge.svg)](https://github.com/kunwarmahen/prahari/actions/workflows/tests.yml)
+
 "Tell me when ALAB drops under $50."
 "Tell me when a mail from the bank arrives."
 "When Mum messages me on WhatsApp, read it to me and draft a reply."
