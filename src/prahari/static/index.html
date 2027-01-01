@@ -5,162 +5,133 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prahari</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fffef9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12162b" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="house.css">
 <style>
-/* Prahari's page. One accent (deep teal, the watch: what fired, the one
-   main button) on Samay's cool paper; everything else is ink and lines.
-   No fonts are fetched. Light and dark are the same tokens swapped. */
-:root {
-  color-scheme: light;
-  --paper: #f3f5f2; --sheet: #fbfcfa; --sunk: #e8ece6; --line: #d6dcd3;
-  --ink: #1b211e; --ink-2: #4d5852; --ink-3: #6f7a73;
-  --teal: #2f6f8f; --teal-ink: #ffffff; --teal-soft: rgba(47, 111, 143, .12);
-  --ok: #2c7a52; --needs: #8b3a6f; --bad: #b3261e; --quiet: #7b867f;
-  --focus: rgba(47, 111, 143, .45);
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
-          "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --deva: "Noto Sans Devanagari", "Noto Serif Devanagari", "Mangal",
-          "Kohinoor Devanagari", system-ui, sans-serif;
-  --measure: 880px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paper: #111513; --sheet: #171c19; --sunk: #1f2622; --line: #2c3530;
-    --ink: #e6ebe7; --ink-2: #aab5ae; --ink-3: #85918a;
-    --teal: #5fa8c9; --teal-ink: #0b1418; --teal-soft: rgba(95, 168, 201, .15);
-    --ok: #5cc28c; --needs: #d48bbd; --bad: #f07b6f; --quiet: #8a958e;
-    --focus: rgba(95, 168, 201, .5);
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #111513; --sheet: #171c19; --sunk: #1f2622; --line: #2c3530;
-  --ink: #e6ebe7; --ink-2: #aab5ae; --ink-3: #85918a;
-  --teal: #5fa8c9; --teal-ink: #0b1418; --teal-soft: rgba(95, 168, 201, .15);
-  --ok: #5cc28c; --needs: #d48bbd; --bad: #f07b6f; --quiet: #8a958e;
-  --focus: rgba(95, 168, 201, .5);
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
-.wrap { max-width: var(--measure); margin: 0 auto; padding: 28px 16px 64px; }
-button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-code, .mono { font-family: var(--mono); font-size: 13px; }
-.hidden { display: none !important; }
-
-header { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 26px; }
-.mark { font-family: var(--deva); font-size: 52px; line-height: .9; font-weight: 600; }
-.mark .logo { width: .9em; height: .9em; border-radius: 22%; vertical-align: -.06em; margin-right: .22em; }
-.mark small { display: block; font: 14px/1.4 var(--sans); color: var(--ink-3); margin-top: 10px; }
-.state-line { margin-left: auto; text-align: right; color: var(--ink-2); font-size: 14px;
-              max-width: 56ch; }
-.state-line b { color: var(--ink); font-weight: 600; }
-.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;
-       vertical-align: 1px; background: var(--quiet); }
-.dot.on { background: var(--ok); }
-
-.bar { display: flex; align-items: center; gap: 12px; margin: 30px 0 10px; }
-.bar h2 { font-size: 20px; margin: 0; font-weight: 650; }
-.bar .grow { flex: 1; }
-.btn { border: 1px solid var(--line); background: var(--sheet); border-radius: 8px;
-       padding: 6px 12px; cursor: pointer; }
-.btn:hover { border-color: var(--ink-3); }
-.btn.main { background: var(--teal); border-color: var(--teal); color: var(--teal-ink);
-            font-weight: 600; }
-.btn.link { border: 0; background: none; padding: 4px 6px; color: var(--ink-2); }
-.btn.link:hover { color: var(--ink); text-decoration: underline; }
-.btn.link.danger:hover { color: var(--bad); }
-.btn[disabled] { opacity: .5; cursor: default; }
-.note { background: var(--teal-soft); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
-.note.bad { background: rgba(179, 38, 30, .1); }
-.inlet .bad { color: var(--bad); }
-
-.watch { border-top: 1px solid var(--line); padding: 14px 0; }
-.watch:last-child { border-bottom: 1px solid var(--line); }
-.watch .top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.watch .name { font-weight: 650; font-size: 16px; }
-.watch .asked { font-style: italic; margin-top: 2px; }
-.watch .tag { font-size: 12px; color: var(--ink-3); border: 1px solid var(--line);
-              border-radius: 999px; padding: 0 8px; }
-.watch .tag.paused { color: var(--needs); border-color: var(--needs); }
-.watch .tag.listen { color: var(--teal); border-color: var(--teal); }
-.watch .says { color: var(--ink-2); margin: 2px 0; }
-.watch .last { font-size: 14px; color: var(--ink-3); }
-.watch .paused-why { font-size: 14px; color: var(--needs); }
-.watch .acts { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 2px; margin-left: -6px; }
-.watch .every { display: inline-flex; align-items: center; gap: 4px; padding-left: 6px;
-  color: var(--ink-2); }
-.watch .every input { width: 4.5em; padding: 2px 6px; border: 1px solid var(--line);
-  border-radius: 4px; background: var(--sheet, transparent); }
-.out { display: inline-block; min-width: 64px; font-size: 12px; font-weight: 600;
-       border-radius: 999px; padding: 0 8px; text-align: center; background: var(--sunk);
-       color: var(--ink-2); }
-.out.fired { background: var(--teal); color: var(--teal-ink); }
-.out.broken, .out.failed { background: rgba(179, 38, 30, .14); color: var(--bad); }
-.out.needs_person, .out.limited { background: rgba(139, 58, 111, .12); color: var(--needs); }
-.out.learned { background: var(--teal-soft); color: var(--teal); }
-
-.looks { list-style: none; margin: 0; padding: 0; }
-.looks li { padding: 8px 0; border-top: 1px dashed var(--line); font-size: 14px; }
-.looks .when { color: var(--ink-3); font-variant-numeric: tabular-nums; margin-right: 8px; }
-.looks .found { margin: 4px 0 0 18px; padding: 0; color: var(--ink-2); }
-.looks .found li { border: 0; padding: 1px 0; }
-.looks details { margin-top: 4px; }
-.looks > li > details > summary { cursor: pointer; list-style: none; }
-.looks > li > details > summary::-webkit-details-marker { display: none; }
-.looks > li > details > summary::before { content: "▸"; color: var(--ink-3); margin-right: 6px; }
-.looks > li > details[open] > summary::before { content: "▾"; }
-.looks .why { color: var(--ink-2); margin: 3px 0 0 18px; }
-.looks details[open] > summary .why { display: none; }
-.dim { color: var(--ink-2); }
-.looks dl.full { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px;
-                 margin: 8px 0 4px 18px; font-size: 13px; }
-.looks dl.full dt { color: var(--ink-3); }
-.looks dl.full dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.looks dl.full code { background: var(--sunk); padding: 1px 5px; border-radius: 5px; }
-.open-last { cursor: pointer; }
-.open-last:hover { text-decoration: underline dotted; }
-@media (max-width: 520px) { .looks dl.full { grid-template-columns: 1fr; }
-                            .looks dl.full dd { margin-bottom: 6px; } }
-.looks pre { white-space: pre-wrap; background: var(--sunk); border-radius: 8px; padding: 10px;
-             font: 13px/1.45 var(--sans); }
+/* What only Prahari's page has; its colours, fonts and menu are house.css. */
+body:not([data-view="watches"]) #view-watches, body:not([data-view="readings"]) #view-readings,
+body:not([data-view="lately"]) #view-lately, body:not([data-view="ways"]) #view-ways { display: none; }
+.trouble { color: var(--clay); font-weight: 600; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; }
+.bar .btn { margin-left: auto; }
+.bar p { flex: 0 1 70ch; margin: 0; color: var(--ink-2); }
 .empty { color: var(--ink-3); }
+code { background: var(--sunk); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.where { margin-top: 18px; }
 
-.inlet { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px;
-         padding: 14px 16px; }
-.inlet .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
-.inlet .row b { min-width: 6ch; }
-.inlet code { background: var(--sunk); padding: 3px 6px; border-radius: 6px; word-break: break-all; }
+/* -- a watch: what it is for, what it last saw, when it tells you, and its
+   last looks hanging from the line. A reading is the same row. ------------- */
+.heads, .item { display: grid; gap: 4px 26px;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1.4fr); }
+.heads { color: var(--ink-3); font-size: 14.5px; padding-bottom: 8px; }
+.item { border-top: 2px solid var(--line); padding: 16px 0 10px; align-items: start; }
+.item:last-child { border-bottom: 2px solid var(--line); }
+.item > * { min-width: 0; overflow-wrap: anywhere; }
+.item .name { font: 700 23px/1.2 var(--title); font-variant-numeric: lining-nums; }
+.item .asked { color: var(--ink-2); }
+.item .value { font-size: 22px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.item .value.long { font-size: 16px; line-height: 1.5; }
+.item .value, .item .then { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.item:is(.paused, .ended) :is(.name, .value, .test) { color: var(--ink-2); }
+.item .why-paused { grid-column: 1 / -1; padding: 8px 14px; border-radius: 8px; background: var(--haldi-soft); }
+.item .ops { grid-column: 1 / -1; display: flex; flex-wrap: wrap; margin-left: -8px; }
+.item form, .item .looks { grid-column: 1 / -1; }
+.item .said-last { display: block; text-align: left; border: 0; background: none; padding: 0; cursor: pointer; }
+.item .said-last:hover .out { text-decoration: underline; text-underline-offset: 3px; }
+.strip { display: flex; align-items: flex-start; gap: 4px; height: 40px; margin-top: -18px; overflow: hidden; }
+.tick { flex: none; width: 7px; height: 13px; border-radius: 0 0 4px 4px; background: var(--ink-3); opacity: .7; }
+.tick:is(.fired, .learned, .read, .limited, .needs_person, .failed, .broken, .late) { opacity: 1; }
+.tick.fired { height: 30px; background: var(--ok); }
+.tick:is(.failed, .broken, .late) { height: 36px; background: var(--clay); }
+.tick:is(.needs_person, .limited) { height: 30px; background: var(--haldi); box-shadow: inset 0 0 0 1.5px var(--accent-ink); }
+.tick.running { background: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 16px 0 0; padding: 0; list-style: none; }
+.legend li { display: flex; gap: 8px; }
+.legend .tick { max-height: 22px; }
 
-form.new { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px;
-           padding: 16px; display: grid; gap: 10px; }
-form.new label { display: grid; gap: 3px; font-size: 14px; color: var(--ink-2); }
-form.new input, form.new textarea, form.new select { border: 1px solid var(--line);
-  border-radius: 8px; padding: 7px 9px; background: var(--paper); width: 100%; }
-form.new textarea { min-height: 54px; resize: vertical; }
-form.new .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-form.new .hint { font-size: 12px; color: var(--ink-3); }
-.then-kind { display: flex; gap: 16px; flex-wrap: wrap; }
-form.new label.pick { display: flex; flex-direction: row; gap: 6px; align-items: center; }
-form.new label.pick input { width: auto; }
-form.new .hidden { display: none; }
-form.new .tried { white-space: pre-wrap; font-size: 14px; background: var(--teal-soft);
-                  border-radius: 8px; padding: 10px; }
-form.new.mend { margin-top: 10px; background: var(--paper); }
-form.new.mend input, form.new.mend textarea { background: var(--sheet); }
-@media (max-width: 560px) {
-  form.new .two { grid-template-columns: 1fr; }
-  .state-line { margin-left: 0; text-align: left; }
+.out { font-weight: 600; color: var(--ink-2); }
+.out.fired, .out.read { color: var(--ok); }
+.out:is(.failed, .broken, .late) { color: var(--clay); }
+.out:is(.needs_person, .limited, .running) { color: var(--accent-ink); }
+
+/* -- looks and readings, each opening on why -------------------------------- */
+.looks { list-style: none; margin: 0; padding: 0; }
+.looks li { border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.looks > li > details > summary { cursor: pointer; list-style: none; padding: 12px 0;
+  display: grid; grid-template-columns: 11em 8.5em minmax(0, 1fr); gap: 2px 14px; }
+.looks > li > details > summary::-webkit-details-marker { display: none; }
+.looks > li > details > summary:hover .what { text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: var(--line); }
+.looks .when { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.looks .why { color: var(--ink-2); }
+.looks summary .why { grid-column: 3; }
+.looks details[open] > summary .why { display: none; }
+.looks .found { margin: 4px 0 0; padding-left: 18px; color: var(--ink-2); }
+.looks .found li { border: 0; padding: 1px 0; }
+.looks > li > .found { margin: -6px 0 12px; padding-left: calc(19.5em + 46px); }
+.looks .inside { margin: 0 0 16px; padding: 16px; background: var(--sunk); border-radius: 10px; }
+.looks .inside summary { cursor: pointer; color: var(--accent-ink); font-weight: 600; margin-top: 10px; }
+.looks .inside code { background: var(--sheet); }
+dl.full { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; }
+dl.full dt { color: var(--ink-3); }
+dl.full dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sheet); border-radius: 8px; padding: 12px;
+  font: 14.5px/1.5 var(--sans); max-height: 360px; overflow-y: auto; }
+
+/* -- the forms ----------------------------------------------------------------- */
+form { display: grid; gap: 16px; padding: 20px; border-radius: 12px; background: var(--sunk); margin-bottom: 26px; }
+.item form { margin: 8px 0 10px; }
+form label { display: grid; gap: 5px; font-weight: 600; }
+form input, form textarea, form select { font-weight: 400; width: 100%; min-height: 42px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); }
+form input.mono { font-size: 14.5px; }
+form textarea { min-height: 72px; resize: vertical; }
+form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+form .block { display: grid; gap: 16px; }
+form p { margin: 0; }
+.picks { display: flex; gap: 8px 22px; flex-wrap: wrap; }
+form label.pick { display: flex; gap: 8px; align-items: center; }
+input[type=radio] { accent-color: var(--accent-ink); width: 18px; height: 18px; min-height: 0; margin: 0; }
+.tried { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sheet); border-radius: 8px; padding: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.actions .grow { flex: 1; }
+
+/* -- phones and mail ------------------------------------------------------------- */
+.ways { margin: 0 0 40px; }
+.ways > p { max-width: 74ch; color: var(--ink-2); }
+.ways .row { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 4px 18px; padding: 10px 0;
+  border-top: 1px solid var(--line); align-items: baseline; }
+.ways .bad { color: var(--clay); font-weight: 600; }
+
+.lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 760px) {
+  form .two { grid-template-columns: 1fr; }
+  .heads { display: none; }
+  .item { grid-template-columns: 1fr; }
+  .lab { position: static; width: auto; height: auto; clip: auto; color: var(--ink-3); }
+  .item > div:has(> .lab) { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); align-items: baseline; }
+  .item > div:has(> .lab) > :not(.lab) { grid-column: 2; }
+  .bar .btn { margin-left: 0; }
+  .item .strip { margin-top: 6px; border-top: 2px solid var(--line); height: 38px; }
+  .btn.link { min-height: 44px; }
+  .looks > li > details > summary { grid-template-columns: auto minmax(0, 1fr); }
+  .looks summary .what, .looks summary .why { grid-column: 1 / -1; }
+  .looks > li > .found { padding-left: 18px; }
+  dl.full { grid-template-columns: 1fr; gap: 0; }
+  dl.full dd { margin-bottom: 8px; }
+  .ways .row { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="mark"><img class="logo" src="favicon.svg" alt="">प्रहरी<small>Prahari — watches for what you're waiting for</small></div>
-    <div class="state-line" id="state-line">…</div>
+<div class="app">
+<nav class="rail" id="rail" aria-label="The house" data-here="prahari" hidden></nav>
+<main class="pane"><div class="view">
+  <span class="word" lang="hi" aria-hidden="true">प्रहरी</span>
+  <header class="section-head">
+    <h1>Watches</h1>
+    <p class="lede" id="state-line">…</p>
   </header>
 
   <p class="note hidden" id="no-token">This page needs the link <code>prahari serve</code>
@@ -168,73 +139,98 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
     this browser remembers it.</p>
   <p class="note bad hidden" id="error"></p>
 
-  <div class="bar"><h2>Watches</h2><span class="grow"></span>
+  <div class="tabs" role="tablist" aria-label="What to see">
+    <button type="button" role="tab" data-view="watches">Watches</button>
+    <button type="button" role="tab" data-view="readings">Readings</button>
+    <button type="button" role="tab" data-view="lately">Lately</button>
+    <button type="button" role="tab" data-view="ways">Phones and mail</button>
+  </div>
+
+  <section id="view-watches" aria-label="Watches">
+  <div class="bar"><p>Each one looks out for something, and tells you when it happens.</p>
     <button class="btn main" type="button" id="new-open">New watch</button></div>
   <form class="new hidden" id="new" autocomplete="off">
-    <p class="hint">Usually your agent writes these for you in a chat ("tell me when…").
-      Here you can write one by hand: a tool to look with, what to pick out of its answer,
-      and when that matters. <b>Try it</b> looks once and says what it sees.</p>
+    <p class="meta">Usually your agent writes these for you in a chat ("tell me when…").
+      Here you can write one by hand. <b>Try it</b> looks once and says what it sees.</p>
     <label>Name <input name="name" placeholder="ALAB under $50" required></label>
     <label>What it's for, in your words <input name="asked" placeholder="tell me if ALAB drops under 50"></label>
-    <div class="two">
-      <label>Look with (a tool that reads) <input name="tool" placeholder="web_fetch"></label>
-      <label>…or listen at the inlet for <input name="listen" placeholder="whatsapp"></label>
+    <div class="picks" role="radiogroup" aria-label="How it finds out">
+      <label class="pick"><input type="radio" name="how" value="check" checked> It looks, every so often</label>
+      <label class="pick"><input type="radio" name="how" value="listen"> A phone or a service tells it</label>
+      <label class="pick"><input type="radio" name="how" value="sense"> It uses a reading</label></div>
+    <div class="block how-check">
+      <div class="two">
+        <label>Look with (a tool that reads) <input name="tool" placeholder="web_fetch"></label>
+        <label>Every <input name="every" placeholder="3h"></label>
+      </div>
+      <label>The tool's arguments (JSON) <input name="args" class="mono"
+        placeholder='{"url": "https://example.com/item"}'></label>
+      <label>Also look at once when this knocks (a mailbox, Gmail's push) <input name="wake" placeholder="work-mail"></label>
     </div>
-    <label>…or decide on an indriya's readings (no tool, no every of its own) <input name="sense" placeholder="outside-temp"></label>
-    <label>The tool's arguments (JSON) <input name="args" class="mono"
-      placeholder='{"url": "https://example.com/item"}'></label>
+    <label class="how-listen hidden">Listen at the inlet for <input name="listen" placeholder="whatsapp"></label>
+    <label class="how-sense hidden">Which reading <select name="sense"></select></label>
     <div class="two">
-      <label>Pick <input name="pick" placeholder="number   ·   items:thread (\w+)   ·   json:title"></label>
-      <label>When <input name="when" placeholder="below 50   ·   new   ·   contains Mum" required></label>
+      <label>Take from the answer <input name="pick" class="mono" placeholder="number, or items:thread (\w+), or json:title"></label>
+      <label>Tell me when it is <input name="when" class="mono" placeholder="below 50, or new, or contains Mum" required></label>
     </div>
-    <div class="two">
-      <label>Every <input name="every" placeholder="3h"></label>
-      <label>Most times a day <input name="max_per_day" type="number" min="1" max="200" value="10"></label>
-    </div>
-    <label>…and look at once when this knocks (a mailbox, Gmail's push) <input name="wake" placeholder="work-mail"></label>
-    <div class="then-kind"><label class="pick"><input type="radio" name="then_kind" value="agent" checked> Then ask the agent, or just tell me</label>
+    <label>Tell me at most this many times a day <input name="max_per_day" type="number" min="1" max="200" value="10"></label>
+    <div class="picks"><label class="pick"><input type="radio" name="then_kind" value="agent" checked> Then ask the agent, or just tell me</label>
       <label class="pick"><input type="radio" name="then_kind" value="routine"> Then start one of my routines (Vidhi)</label></div>
     <label class="for-agent">Then ask the agent (leave empty to just tell you)
       <textarea name="then" placeholder="Tell me the new price and whether it's the lowest this month."></textarea></label>
     <div class="for-routine hidden"><label>Which routine <select name="routine"></select></label>
-      <p class="hint routine-about"></p><div class="two routine-blanks"></div>
-      <p class="hint">When it fires, the routine starts with what it saw as its found blank, and tells you itself. A blank left empty keeps what the routine holds.</p></div>
+      <p class="meta routine-about"></p><div class="two routine-blanks"></div>
+      <p class="meta">When it fires, the routine starts with what it saw as its found blank, and tells you itself. A blank left empty keeps what the routine holds.</p></div>
     <div class="tried hidden" id="tried"></div>
-    <div><button class="btn" type="button" id="try">Try it</button>
-      <button class="btn main" type="submit">Save</button>
+    <div class="actions"><button class="btn main" type="submit">Save</button>
+      <button class="btn" type="button" id="try">Try it</button>
       <button class="btn link" type="button" id="new-close">Cancel</button></div>
   </form>
+  <div class="heads hidden" id="heads" aria-hidden="true"><span>Watch</span><span>Last saw</span><span>Tells you when</span><span>Its last looks</span></div>
   <div id="watches"><p class="empty">Loading…</p></div>
+  <ul class="legend meta hidden" id="legend" aria-label="What the marks mean">
+    <li><span class="tick quiet"></span>Nothing to tell</li>
+    <li><span class="tick fired"></span>It happened</li>
+    <li><span class="tick needs_person"></span>Needs you, or over its daily limit</li>
+    <li><span class="tick failed"></span>Couldn't look</li></ul>
+  <p class="meta where" id="where"></p>
+  </section>
 
-  <div class="bar"><h2>Indriyas</h2><span class="empty">readings kept up to date, shared by watches and agents</span>
-    <span class="grow"></span><button class="btn" type="button" id="tpl-open">From a template</button></div>
+  <section id="view-readings" aria-label="Readings">
+  <div class="bar"><p>A number or a line kept up to date, like the outside temperature. Watches and
+    your agents share it, so nothing is asked for twice.</p>
+    <button class="btn main" type="button" id="tpl-open">New from a template</button></div>
   <form class="new hidden" id="tpl" autocomplete="off">
-    <p class="hint">A reading somebody already wrote, with blanks: fill them and it is yours,
+    <p class="meta">A reading somebody already wrote, with blanks: fill them and it is yours,
       read with your own accounts. <span id="tpl-market-note"></span></p>
     <label>Template <select name="template" id="tpl-pick"></select></label>
-    <div class="says" id="tpl-says"></div>
+    <div class="meta" id="tpl-says"></div>
     <div id="tpl-inputs"></div>
     <div class="two">
       <label>Call it (empty: the template's name) <input name="name" placeholder=""></label>
       <label>Every (empty: the template's) <input name="every" placeholder=""></label>
     </div>
-    <div><button class="btn main" type="submit">Install</button>
+    <div class="actions"><button class="btn main" type="submit">Add it</button>
       <button class="btn link" type="button" id="tpl-market">Show the marketplace's too</button>
       <button class="btn link" type="button" id="tpl-close">Cancel</button></div>
   </form>
   <div id="indriyas"><p class="empty">Loading…</p></div>
 
-  <div class="bar"><h2>The inlet</h2></div>
-  <div class="inlet" id="inlet">…</div>
+  </section>
 
-  <div class="bar"><h2>Mailboxes</h2></div>
-  <div class="inlet" id="mailboxes">…</div>
-
-  <div class="bar"><h2>Lately</h2><span class="grow"></span>
-    <span id="looks-of" class="empty"></span>
-    <button class="btn link hidden" type="button" id="looks-all">All watches</button></div>
+  <section id="view-lately" aria-label="Lately">
+  <div class="bar"><p id="looks-of"></p>
+    <button class="btn hidden" type="button" id="looks-all">Show every watch</button></div>
   <ul class="looks" id="looks"></ul>
+  </section>
+
+  <section id="view-ways" aria-label="Phones and mail">
+  <div class="ways"><h2>Let a phone or a service tell it</h2><div id="inlet">…</div></div>
+  <div class="ways"><h2>Mailboxes</h2><div id="mailboxes">…</div></div>
+  </section>
+</div></main>
 </div>
+<script src="house.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -259,27 +255,61 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
   }
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const when = (iso) => { if (!iso) return "-"; const d = new Date(iso);
-    return d.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short",
-                                         hour: "2-digit", minute: "2-digit" }); };
-  const words = { learned: "learned", quiet: "quiet", fired: "fired", limited: "limited",
-    broken: "broken", failed: "failed", needs_person: "needs you", running: "looking",
-    interrupted: "stopped", read: "read", busy: "busy", late: "late" };
+  const clock = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+  const dayName = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
+  function when(iso) {
+    if (!iso) return "";
+    const d = new Date(iso), that = new Date(iso), today = new Date();
+    that.setHours(0, 0, 0, 0); today.setHours(0, 0, 0, 0);
+    const diff = Math.round((that - today) / 86400000);
+    return `${diff === 0 ? "today" : diff === 1 ? "tomorrow" : diff === -1 ? "yesterday" : dayName.format(d)} ${clock.format(d)}`;
+  }
+  const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : "";
+
+  // -- the views: one shown, kept in the address so a reload stays put ------
+  const VIEWS = ["watches", "readings", "lately", "ways"];
+  function show(view) {
+    document.body.dataset.view = view;
+    document.querySelectorAll(".tabs button").forEach((b) =>
+      b.setAttribute("aria-selected", String(b.dataset.view === view)));
+    document.querySelector('.tabs [aria-selected="true"]').scrollIntoView({ inline: "nearest", block: "nearest" });
+    history.replaceState(null, "", "#" + view);
+    document.querySelector(".pane").scrollTop = 0;
+  }
+  document.querySelector(".tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (b) show(b.dataset.view); });
+  show(VIEWS.find((v) => location.hash === "#" + v) || "watches");
+
+  const words = { learned: "First look", quiet: "Nothing to tell", fired: "It happened",
+    limited: "Over its daily limit", broken: "Couldn't read it", failed: "Couldn't look",
+    needs_person: "Needs you", running: "Looking now", interrupted: "Stopped", read: "Read",
+    busy: "Busy", late: "Late" };
   function fail(err) { $("error").textContent = String(err.message || err);
-                       $("error").classList.remove("hidden"); }
+                       $("error").classList.remove("hidden");
+                       $("error").scrollIntoView({ block: "center" }); }
   let lookingAt = null;
   let names = {};
   let byId = {};
   let openFirst = false;
 
   async function status() {
-    const s = await api("GET", "status");
-    const on = s.serving;
-    $("state-line").innerHTML = `<span class="dot ${on ? "on" : ""}"></span>` +
-      (on ? "<b>Watching</b>" : "<b>Not running</b> (prahari serve)") +
-      ` · ${s.watches.active} active, ${s.watches.paused} paused` +
-      (s.indriyas && s.indriyas.active ? ` · ${s.indriyas.active} indriya(s)` : "") +
-      `<br>News goes to ${s.dvara ? "your chat, through Dvara" : "nobody yet (no Dvara set)"}`;
+    const s = await api("GET", "status"), line = $("state-line"), said = [];
+    line.classList.toggle("trouble", !s.serving);
+    if (!s.serving) said.push("Prahari isn't running, so nothing is being watched.");
+    else {
+      const all = Object.values(byId), n = s.watches.active;
+      said.push(n ? `Looking out for ${n} thing${n === 1 ? "" : "s"}.` : "Nothing to look out for yet.");
+      const today = all.filter((w) => w.fired_today);
+      if (today.length === 1) said.push(`${today[0].name}: it happened today.`);
+      else if (today.length) said.push(`${today.length} happened today.`);
+      const stuck = all.filter((w) => w.state === "active" && w.last_look
+        && ["failed", "broken", "needs_person"].includes(w.last_look.outcome)).length;
+      if (stuck) said.push(stuck === 1 ? "One couldn't look last time." : `${stuck} couldn't look last time.`);
+      if (s.watches.paused) said.push(`${s.watches.paused} paused.`);
+    }
+    line.textContent = said.join(" ");
+    $("where").textContent = s.dvara ? "News goes to your chat, through Dvara."
+                                     : "News goes to nobody yet: no Dvara is set.";
   }
 
   // -- mending a watch ----------------------------------------------------
@@ -305,29 +335,30 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
     const self = !w.listen && !w.sense;
     const box = (label, name, value, extra = "") =>
       `<label>${label} <input name="${name}" value="${esc(value ?? "")}" ${extra}></label>`;
-    return `<form class="new mend" data-mend="${esc(w.id)}" autocomplete="off">
+    return `<form class="mend" data-mend="${esc(w.id)}" autocomplete="off">
       ${box("Name", "name", w.name, "required")}
       ${box("What it's for, in your words", "asked", w.asked)}
       ${box("The thing it watches", "thing", w.thing)}
       ${self ? `<div class="two">${box("Look with", "tool", (w.check || {}).tool)}
         ${box("Every", "every", w.every)}</div>
         ${box("The tool's arguments (JSON)", "args", JSON.stringify((w.check || {}).args || {}), 'class="mono"')}`
-        : `<p class="hint">${w.listen ? `It listens at the inlet for ${esc(w.listen)}` :
-            `It senses the reading “${esc(senseNames[w.sense] || w.sense)}”`}: its call and how
-            often belong to ${w.listen ? "the inlet" : "the indriya"}, not to this watch.</p>`}
-      <div class="two">${box("Pick", "pick", pickWords(w.pick), 'class="mono"')}
-        ${box("When", "when", whenWords(w.when), 'class="mono" required')}</div>
-      <div class="then-kind"><label class="pick"><input type="radio" name="then_kind" value="agent" ${w.routine ? "" : "checked"}> Then ask the agent, or just tell me</label>
+        : `<p class="meta">${w.listen ? `It listens at the inlet for ${esc(w.listen)}` :
+            `It uses the reading “${esc(senseNames[w.sense] || w.sense)}”`}: how and how
+            often it finds out belong to ${w.listen ? "the sender" : "the reading"}, not to this watch.</p>`}
+      <div class="two">${box("Take from the answer", "pick", pickWords(w.pick), 'class="mono"')}
+        ${box("Tell me when it is", "when", whenWords(w.when), 'class="mono" required')}</div>
+      <div class="picks"><label class="pick"><input type="radio" name="then_kind" value="agent" ${w.routine ? "" : "checked"}> Then ask the agent, or just tell me</label>
         <label class="pick"><input type="radio" name="then_kind" value="routine" ${w.routine ? "checked" : ""}> Then start one of my routines (Vidhi)</label></div>
       <label class="for-agent">Then ask the agent (leave empty to just tell you)
         <textarea name="then">${esc(w.then || "")}</textarea></label>
       <div class="for-routine hidden"><label>Which routine <select name="routine"></select></label>
-        <p class="hint routine-about"></p><div class="two routine-blanks"></div></div>
-      ${box("Most times a day", "max_per_day", w.max_per_day, 'type="number" min="1" max="200"')}
-      <p class="hint">A new pick or test starts it over: it forgets what it saw, and its next
+        <p class="meta routine-about"></p><div class="two routine-blanks"></div></div>
+      ${box("Tell me at most this many times a day", "max_per_day", w.max_per_day, 'type="number" min="1" max="200"')}
+      <p class="meta">A new pick or test starts it over: it forgets what it saw, and its next
         look decides afresh.</p>
-      <div><button class="btn main" type="submit">Save changes</button>
-        <button class="btn link" type="button" data-act="mend">Cancel</button></div></form>`;
+      <div class="actions"><button class="btn main" type="submit">Save changes</button>
+        <button class="btn" type="button" data-act="mend">Cancel</button><span class="grow"></span>
+        <button class="btn danger" type="button" data-act="delete">Delete</button></div></form>`;
   }
   // the test's numbers, swapped into words still saying the old ones
   const numbers = (text) => String(text).match(/-?\d+(?:\.\d+)?/g) || [];
@@ -427,13 +458,46 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
                .filter((i) => i.value.trim()).map((i) => [i.dataset.blank, i.value.trim()])) };
   }
 
+  // A watch's own sentence, in the row's pieces: how it finds out, and when
+  // it tells. The whole of it is there on hover.
+  function pieces(w) {
+    const [head, ...rest] = w.sentence.split("; tells you when ");
+    if (!rest.length) {
+      const [test, ...more] = w.sentence.replace(/^when /, "").split("; ");
+      return { how: more.join("; "), test };
+    }
+    const [test, ...more] = rest.join("; tells you when ").split("; ");
+    return { test: test.replace(/ \(once each time it becomes true\)$/, ""),
+      how: [head.replace(/ \(with [^()]*\)$/, "").replace(/^senses /, "uses the reading "), ...more].join("; ") };
+  }
+  // "mcp__setu__gmail__search" is a program's word for it: "gmail search"
+  const plain = (text) => text.replace(/\bmcp__(?:setu__)?(\w+)/g, (_, t) => t.replace(/_+/g, " "));
+  const valueOf = (text) => `<div class="value${String(text).length > 16 ? " long" : ""}" title="${esc(text)}">${esc(text)}</div>`;
+
+  // Each watch's last looks, asked for again only when one has looked.
+  const LOOKS_SHOWN = 20;
+  let strips = {}, stripsFor = "";
+  async function getStrips(watches) {
+    const now = watches.map((w) => (w.last_look || {}).id + ((w.last_look || {}).outcome || "")).join();
+    if (now === stripsFor) return;
+    const { looks } = await api("GET", "looks?limit=300");
+    strips = {};
+    for (const l of looks) (strips[l.watch] = strips[l.watch] || []).push(l);
+    stripsFor = now;
+  }
+  const strip = (w) => `<div class="strip" aria-hidden="true">${(strips[w.id] || []).slice(0, LOOKS_SHOWN).reverse()
+    .map((l) => `<span class="tick ${esc(l.outcome)}" title="${esc(`${cap(when(l.started_at))}. ${words[l.outcome] || l.outcome}. ${l.value}`)}"></span>`).join("")}</div>`;
+
   async function list() {
     const { watches } = await api("GET", "watches");
     names = Object.fromEntries(watches.map((w) => [w.id, w.name]));
     byId = Object.fromEntries(watches.map((w) => [w.id, w]));
     // a Mend form being typed in stays as it is until saved or closed
     if (mending && document.querySelector(`form.mend[data-mend="${CSS.escape(mending)}"]`)) return;
+    await getStrips(watches);
     const box = $("watches");
+    $("heads").classList.toggle("hidden", !watches.length);
+    $("legend").classList.toggle("hidden", !watches.length);
     if (!watches.length) {
       box.innerHTML = `<p class="empty">No watches yet. Ask your agent "tell me when…", or ` +
         `<code>prahari add</code>.</p>`;
@@ -442,30 +506,29 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
     box.innerHTML = watches.map((w) => {
       const last = w.last_look;
       const self = !w.listen && !w.sense;     // it looks itself: Look now, every
-      return `<div class="watch" data-id="${esc(w.id)}">
-        <div class="top"><span class="name">${esc(w.name)}</span>
-          ${w.listen ? `<span class="tag listen">listens: ${esc(w.listen)}</span>` : ""}
-          ${w.wake ? `<span class="tag listen">woken by: ${esc(w.wake)}</span>` : ""}
-          ${w.sense ? `<span class="tag listen">senses: ${esc(senseNames[w.sense] || w.sense)}</span>` : ""}
-          ${w.owner !== "local" ? `<span class="tag">for ${esc(w.owner)}</span>` : ""}
-          ${w.state === "paused" ? `<span class="tag paused">paused</span>` : ""}
-          ${w.state === "ended" ? `<span class="tag paused">ended</span>` : ""}
-          ${w.fired_today ? `<span class="tag">fired ${w.fired_today}× today</span>` : ""}</div>
-        ${w.asked ? `<div class="asked">You asked: “${esc(w.asked)}”</div>` : ""}
-        <div class="says">${esc(w.sentence)}. ${esc(w.does)}.</div>
-        ${w.paused_because ? `<div class="paused-why">${esc(w.paused_because)}</div>` : ""}
-        <div class="last ${last ? "open-last" : ""}" ${last ? 'data-act="last" title="Why? Open this look"' : ""}>${last ? `last: <span class="out ${esc(last.outcome)}">${esc(words[last.outcome] || last.outcome)}</span> ${when(last.started_at)} ${esc(last.value)}` : (w.listen ? "nothing heard yet" : w.sense ? "waiting for its next reading" : "not looked yet")}
-          ${w.next_at && self && w.state === "active" ? ` · next look ${when(w.next_at)}` : ""}</div>
-        <div class="acts">
-          ${self ? `<button class="btn link" data-act="look">Look now</button>` : ""}
-          ${!self ? "" : `<span class="every">every <input class="every-box" value="${esc(w.every)}"
-            aria-label="how often it looks, like 30m, 3h or 1d" size="5">
-            <button class="btn link" data-act="every">Save</button></span>`}
-          <button class="btn link" data-act="${w.state === "paused" ? "resume" : "pause"}">${w.state === "paused" ? "Resume" : "Pause"}</button>
-          <button class="btn link" data-act="mend">${mending === w.id ? "Close" : "Mend"}</button>
-          <button class="btn link" data-act="looks">Looks</button>
-          <button class="btn link danger" data-act="delete">Delete</button></div>
-        ${mending === w.id ? mendForm(w) : ""}</div>`;
+      const { how, test } = pieces(w);
+      const saw = [last, ...(strips[w.id] || [])].find((l) => l && l.value);
+      const then = w.then || w.routine ? w.does : "";
+      return `<article class="item ${esc(w.state)}" data-id="${esc(w.id)}">
+        <div title="${esc(cap(w.sentence))}."><div class="name">${esc(w.name)}</div>
+          ${w.asked && w.asked !== w.name ? `<div class="asked">“${esc(w.asked)}”</div>` : ""}
+          ${how ? `<div class="meta">${esc(cap(plain(how)))}${w.owner !== "local" ? `, for ${esc(w.owner)}` : ""}</div>`
+                : w.owner !== "local" ? `<div class="meta">For ${esc(w.owner)}</div>` : ""}</div>
+        <div><span class="lab">Last saw</span>${saw ? valueOf(saw.value) : last ? `<div class="meta">Nothing yet</div>`
+          : `<div class="meta">${w.listen ? "Nothing heard yet" : w.sense ? "Waiting for its next reading" : "Hasn't looked yet"}</div>`}</div>
+        <div class="test"><span class="lab">Tells you when</span><div>${esc(cap(test))}</div>
+          ${then ? `<div class="meta then">${esc(then)}</div>` : ""}</div>
+        <div>${strip(w)}${last ? `<button type="button" class="said-last" data-act="last" title="Why? Open this look">
+            <span class="out ${esc(last.outcome)}">${esc(words[last.outcome] || last.outcome)}</span>
+            <span class="meta">${when(last.started_at)}</span></button>` : ""}
+          <div class="meta">${w.state !== "active" ? cap(w.state) : w.next_at && self ? `Looks again ${when(w.next_at)}` : ""}</div></div>
+        ${w.paused_because && w.paused_because !== "paused by you" ? `<div class="why-paused">${esc(cap(w.paused_because))}</div>` : ""}
+        <div class="ops">
+          ${self && w.state !== "ended" ? `<button type="button" class="btn link" data-act="look">Look now</button>` : ""}
+          <button type="button" class="btn link" data-act="${w.state === "active" ? "pause" : "resume"}">${w.state === "active" ? "Pause" : "Resume"}</button>
+          <button type="button" class="btn link" data-act="mend">${mending === w.id ? "Close" : "Change"}</button>
+          <button type="button" class="btn link" data-act="looks">History</button></div>
+        ${mending === w.id ? mendForm(w) : ""}</article>`;
     }).join("");
     const open = mending && box.querySelector(`form.mend[data-mend="${CSS.escape(mending)}"]`);
     if (open) wireThen(open, byId[mending]);
@@ -474,15 +537,16 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
   async function looks() {
     const path = "looks?limit=40" + (lookingAt ? `&watch=${encodeURIComponent(lookingAt.id)}` : "");
     const { looks } = await api("GET", path);
-    $("looks-of").textContent = lookingAt ? `of ${lookingAt.name}` : "";
+    $("looks-of").innerHTML = lookingAt ? `What <b>${esc(lookingAt.name)}</b> saw, newest first. Each opens on why.`
+      : "What every watch saw, newest first. Each opens on why.";
     $("looks-all").classList.toggle("hidden", !lookingAt);
     $("looks").innerHTML = looks.length ? looks.map((l, i) => `<li><details ${openFirst && i === 0 ? "open" : ""}>
-      <summary><span class="when">${when(l.started_at)}</span>
+      <summary><span class="when">${cap(when(l.started_at))}</span>
       <span class="out ${esc(l.outcome)}">${esc(words[l.outcome] || l.outcome)}</span>
-      ${lookingAt ? "" : `<b>${esc(names[l.watch] || l.watch)}</b> ·`} ${esc(l.value)}
-      ${l.turn ? ` · then: ${esc(l.turn)}` : ""}${l.notified ? " · sent" : ""}
-      ${l.why ? `<div class="why">${esc(l.why)}</div>` : ""}</summary>
-      ${lookInFull(l)}</details>
+      <span class="what">${[lookingAt ? "" : `<b>${esc(names[l.watch] || l.watch)}</b>`, esc(l.value),
+        l.notified ? "told you" : ""].filter(Boolean).join(", ")}</span>
+      ${l.why ? `<span class="why">${esc(l.why)}</span>` : ""}</summary>
+      <div class="inside">${lookInFull(l)}</div></details>
       ${l.found.length ? `<ul class="found">${l.found.slice(0, 5).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
       </li>`).join("") : `<li class="empty">Nothing yet.</li>`;
     openFirst = false;
@@ -491,7 +555,7 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
   // Everything kept about one look, so the person can see for themselves
   // why it was quiet, told them, or failed.
   const cameBy = { clock: "its own clock", now: "you asked (Look now)", inlet: "a knock on the inlet",
-                   indriya: "a reading of its indriya",
+                   indriya: "its reading was read",
                    wake: "woken by a knock", renew: "keeping its push alive" };
   const turnWords = { ok: "the agent did it", failed: "the agent's turn failed",
     refused: "the agent was refused a tool", held: "held for your yes",
@@ -507,12 +571,12 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
     if (l.detail && l.detail !== l.why) row(["failed", "broken", "needs_person", "limited"].includes(l.outcome)
                                             ? "What went wrong" : "Note", esc(l.detail));
     row("Came by", esc(cameBy[l.came_by] || l.came_by));
-    row("When", `${when(l.started_at)}${l.ended_at ? ` · took ${took(l.started_at, l.ended_at)}` : ""}`);
+    row("When", `${cap(when(l.started_at))}${l.ended_at ? `, took ${took(l.started_at, l.ended_at)}` : ""}`);
     if (w.check && w.check.tool) row("Looked with", `<code>${esc(w.check.tool)}</code> <code>${esc(JSON.stringify(w.check.args || {}))}</code>`);
-    if (w.sense) row("Read by", `the indriya <code>${esc(senseNames[w.sense] || w.sense)}</code>`);
-    if (w.pick) row("Picked out", `<code>${esc(JSON.stringify(w.pick))}</code> → ${esc(l.value || "nothing")}`);
+    if (w.sense) row("Read by", `the reading <code>${esc(senseNames[w.sense] || w.sense)}</code>`);
+    if (w.pick) row("Picked out", `${esc(l.value || "nothing")}, with <code>${esc(JSON.stringify(w.pick))}</code>`);
     if (w.when) row("Tells you when", `<code>${esc(JSON.stringify(w.when))}</code>`);
-    if (l.turn) row("Then", esc(turnWords[l.turn] || l.turn) + (l.notified ? " · a message was sent" : " · no message sent"));
+    if (l.turn) row("Then", esc(turnWords[l.turn] || l.turn) + (l.notified ? ", and a message was sent" : ", and no message was sent"));
     else if (l.notified) row("Then", "a message was sent");
     if (l.cost_usd) row("Cost", `$${l.cost_usd.toFixed(4)}`);
     if (l.dvara_run_id) row("Dvara run", `<code>${esc(l.dvara_run_id)}</code>`);
@@ -537,7 +601,7 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
     row("Kept", r.value ? `<code>${esc(r.value)}</code>` : "");
     const decided = r.decided.map((d) => `<li><b>${esc(d.name)}</b>
         <span class="out ${esc(d.outcome)}">${esc(words[d.outcome] || d.outcome)}</span>
-        ${d.notified ? " · told you" : ""}${d.matched_by_time ? ` · <span class="dim" title="Made before each look kept which reading it judged: matched to the reading just before it">matched by time</span>` : ""}${d.why ? `<div class="why">${esc(d.why)}</div>` : ""}</li>`);
+        ${d.notified ? ", told you" : ""}${d.matched_by_time ? `, <span class="meta" title="Made before each look kept which reading it judged: matched to the reading just before it">matched by time</span>` : ""}${d.why ? `<div class="why">${esc(d.why)}</div>` : ""}</li>`);
     if (r.others) decided.push(`<li>and ${r.others} of other people's watches</li>`);
     row("Watches", decided.length ? `<ul class="found">${decided.join("")}</ul>`
         : (r.came_by === "asked" ? "read on asking: no watch decides on these" : "none sensed it then"));
@@ -547,11 +611,12 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
   function readingsList(name) {
     const got = readingsOf[name] || [];
     return `<ul class="looks">${got.length ? got.map((r) => `<li><details data-reading="${esc(r.id)}" ${readingOpen.has(r.id) ? "open" : ""}>
-      <summary><span class="when">${when(r.at)}</span>
+      <summary><span class="when">${cap(when(r.at))}</span>
       <span class="out ${esc(r.outcome)}">${esc(words[r.outcome] || r.outcome)}</span>
-      ${esc(r.value)} · ${esc(r.came_words)}${r.decided.length
-        ? " · " + r.decided.map((d) => `${esc(d.name)}: ${esc(words[d.outcome] || d.outcome)}`).join(", ") : ""}</summary>
-      ${readingInFull(r)}</details></li>`).join("") : `<li class="empty">No readings yet.</li>`}</ul>`;
+      <span class="what">${esc(r.value)}</span>
+      <span class="why">${esc(cap(r.came_words))}${r.decided.length
+        ? ". " + r.decided.map((d) => `${esc(d.name)}: ${esc((words[d.outcome] || d.outcome).toLowerCase())}`).join(", ") : ""}</span></summary>
+      <div class="inside">${readingInFull(r)}</div></details></li>`).join("") : `<li class="empty">No readings yet.</li>`}</ul>`;
   }
 
   let senseNames = {};
@@ -561,26 +626,26 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
     for (const name of readingsOpen) {
       readingsOf[name] = (await api("GET", `indriyas/${encodeURIComponent(name)}/readings?limit=20`)).readings;
     }
+    const pick = form.elements.sense;
+    if (pick.options.length !== indriyas.length || !indriyas.length)
+      pick.innerHTML = indriyas.map((i) => `<option value="${esc(i.name)}">${esc(i.name)}</option>`).join("")
+        || `<option value="">No readings yet: add one under Readings</option>`;
     $("indriyas").innerHTML = indriyas.length ? indriyas.map((i) => `
-      <div class="watch" data-indriya="${esc(i.name)}">
-        <div class="top"><span class="name">${esc(i.name)}</span>
-          <span class="tag">${i.read_at ? esc(i.value) : "not read yet"}</span>
-          ${i.share === "house" ? `<span class="tag">shared with the house</span>` : ""}
-          ${i.owner !== "local" ? `<span class="tag">${esc(i.owner)}'s</span>` : ""}
-          ${i.state === "paused" ? `<span class="tag paused">paused</span>` : ""}</div>
-        <div class="says">${esc(i.sentence)}.</div>
-        ${i.paused_because ? `<div class="paused-why">${esc(i.paused_because)}</div>` : ""}
-        <div class="last">${i.read_at ? `read ${esc(i.age)}` : "not read yet"}${i.state === "active" && i.next_at ? (i.pushed ? ` · expected by ${when(i.next_at)}` : ` · next ${when(i.next_at)}`) : ""}
-          ${i.last_reading && i.last_reading.outcome !== "read" ? ` · last: <span class="out ${esc(i.last_reading.outcome)}">${esc(words[i.last_reading.outcome] || i.last_reading.outcome)}</span> ${esc(i.last_reading.why)}` : ""}</div>
-        <div class="last">${i.sensed_by.length ? "sensed by " + i.sensed_by.map((w) => esc(w.name)).join(", ") : "no watch senses it yet"}</div>
-        <div class="acts"><button class="btn link" data-act="readings">${readingsOpen.has(i.name) ? "Hide readings" : "Readings"}</button>
-          ${i.pushed ? "" : `<button class="btn link" data-act="look">Read now</button>`}
-          <button class="btn link" data-act="${i.state === "paused" ? "resume" : "pause"}">${i.state === "paused" ? "Resume" : "Pause"}</button></div>
+      <article class="item ${esc(i.state)}" data-indriya="${esc(i.name)}">
+        <div title="${esc(cap(i.sentence))}."><div class="name">${esc(i.name)}</div>
+          <div class="meta">${esc(cap(plain(i.sentence.replace(/ \(with [^()]*\)/, ""))))}${i.owner !== "local" ? `. ${esc(i.owner)}'s` : ""}</div></div>
+        <div><span class="lab">Now</span>${i.read_at ? valueOf(i.value) + `<div class="meta">${esc(i.age)}</div>` : `<div class="meta">Not read yet</div>`}</div>
+        <div><span class="lab">Used by</span>${i.sensed_by.length ? `<span>${i.sensed_by.map((w) => esc(w.name)).join(", ")}</span>` : `<span class="meta">No watch uses it yet</span>`}</div>
+        <div>${i.last_reading && i.last_reading.outcome !== "read" ? `<span class="out ${esc(i.last_reading.outcome)}">${esc(words[i.last_reading.outcome] || i.last_reading.outcome)}</span> <span class="meta">${esc(i.last_reading.why)}</span>` : ""}
+          <div class="meta">${i.state !== "active" ? cap(i.state) : i.next_at ? `${i.pushed ? "Expected by" : "Read again"} ${when(i.next_at)}` : ""}</div></div>
+        ${i.paused_because && i.paused_because !== "paused by you" ? `<div class="why-paused">${esc(cap(i.paused_because))}</div>` : ""}
+        <div class="ops">${i.pushed ? "" : `<button type="button" class="btn link" data-act="look">Read now</button>`}
+          <button type="button" class="btn link" data-act="${i.state === "paused" ? "resume" : "pause"}">${i.state === "paused" ? "Resume" : "Pause"}</button>
+          <button type="button" class="btn link" data-act="readings">${readingsOpen.has(i.name) ? "Hide history" : "History"}</button></div>
         ${readingsOpen.has(i.name) ? readingsList(i.name) : ""}
-      </div>`).join("")
-      : `<p class="hint">An indriya reads one number (or line) for everyone: the outside
-        temperature, a price. Watches <i>sense</i> it instead of each calling out, and your
-        agent answers from it. Ask your agent to keep one, press <b>From a template</b> above, or:
+      </article>`).join("")
+      : `<p class="meta">None yet. Ask your agent to keep one, press <b>New from a template</b>, or in a
+        terminal, where a reading is called an indriya:
         <code>prahari indriya add outside-temp --check TOOL --args JSON --pick number --every 15m</code>,
         or one Home Assistant sends in: <code>prahari indriya add guestroom-temp --pushed</code>.</p>`;
   }
@@ -612,7 +677,7 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
       .concat(said.market.map((m) => ({ name: m.name, title: m.title, about: m.about,
         calls: (m.touches || []).join("; "), inputs: [], from_market: true,
         reviewer: m.reviewer })));
-    $("tpl-pick").innerHTML = tpls.map((t, n) => `<option value="${n}">${esc(t.title)} (${esc(t.name)})${t.from_market ? " · marketplace" : ""}</option>`).join("");
+    $("tpl-pick").innerHTML = tpls.map((t, n) => `<option value="${n}">${esc(t.title)} (${esc(t.name)})${t.from_market ? " (marketplace)" : ""}</option>`).join("");
     $("tpl-market-note").textContent = market ? (said.market.length
       ? "Marketplace ones are installed only if a reviewer you trust signed them."
       : "The marketplace lists none.") : "";
@@ -649,21 +714,20 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
     const s = await api("GET", "inlet");
     const url = s.url || "(start prahari serve)";
     const word = (s.words && s.words[0]) || "whatsapp";
-    $("inlet").innerHTML = `<p>Anything that can send a web request — MacroDroid or Tasker on
-      an Android phone (a notification arrives), a Home Assistant automation, a price
-      tracker's webhook — can tell Prahari something happened. Its key can only knock:
-      with it, nothing can be read or changed.</p>
-      <div class="row"><b>Send</b><code>POST ${esc(url)}${esc(word)}</code></div>
-      ${s.public_url ? `<div class="row"><b>Outside</b><code>POST ${esc(s.public_url)}${esc(word)}</code>
-        <span class="empty">from anywhere: the inlet alone, nothing else</span></div>` : ""}
-      <div class="row"><b>Key</b><code id="key" data-key="${esc(s.key)}">••••••••••••</code>
+    $("inlet").innerHTML = `<p>Anything that can send a web request can tell Prahari something
+      happened: MacroDroid or Tasker on an Android phone when a notification arrives, Home
+      Assistant, a price tracker. Its key can only knock: with it, nothing can be read or changed.</p>
+      <div class="row"><b>Send to</b><span><code>POST ${esc(url)}${esc(word)}</code></span></div>
+      ${s.public_url ? `<div class="row"><b>From outside</b><span><code>POST ${esc(s.public_url)}${esc(word)}</code>
+        <span class="meta">This address takes knocks and nothing else</span></span></div>` : ""}
+      <div class="row"><b>Key</b><span><code id="key" data-key="${esc(s.key)}">••••••••••••</code>
         <button class="btn link" type="button" id="show-key">Show</button>
-        <button class="btn link" type="button" id="copy-url">Copy the address with its key</button></div>
-      <div class="row"><b>Body</b><code>{"title": "[notification_title]", "text": "[notification]"}</code></div>
-      <div class="row"><b>Heard</b>${s.words.length ? s.words.map((w) => `<code>${esc(w)}</code>`).join(" ") : `<span class="empty">no watch listens yet</span>`}</div>
-      <p class="hint">This key is this computer's person's. Everyone else in the house has a
-        key of their own, so what their phone says reaches only their watches: their agent
-        tells them theirs, or <code>prahari inlet --for NAME</code>.
+        <button class="btn link" type="button" id="copy-url">Copy the address with its key</button></span></div>
+      <div class="row"><b>Body</b><span><code>{"title": "[notification_title]", "text": "[notification]"}</code></span></div>
+      <div class="row"><b>Listened for</b><span>${s.words.length ? s.words.map((w) => `<code>${esc(w)}</code>`).join(" ") : `<span class="empty">No watch listens yet</span>`}</span></div>
+      <p class="meta">This key is yours. Everyone else in the house has their own, so what their phone
+        says reaches only their watches: their agent tells them theirs, or
+        <code>prahari inlet --for NAME</code>.
         ${s.people && s.people.length ? `Keys given: ${s.people.map(esc).join(", ")}.` : ""}</p>`;
     $("show-key").onclick = () => { $("key").textContent = $("key").dataset.key; };
     $("copy-url").onclick = async () => {
@@ -675,12 +739,12 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
   async function mailboxes() {
     const { mailboxes } = await api("GET", "mailboxes");
     $("mailboxes").innerHTML = mailboxes.length ? mailboxes.map((b) => `
-      <div class="row"><b>${esc(b.name)}</b><code>${esc(b.account)}: ${esc(b.user)} on ${esc(b.server)} · ${esc(b.folder)}</code>
-        <span class="${b.state === "trouble" ? "bad" : "empty"}">${esc(b.said || b.state)}</span>
-        <span class="empty">for ${esc(b.owner)}</span></div>`).join("") +
-      `<p class="hint">A new mail knocks on its name: a watch can listen for it (who it is from,
+      <div class="row"><b>${esc(b.name)}</b><span><code>${esc(b.user)}</code> on ${esc(b.server)}, ${esc(b.folder)}.
+        <span class="${b.state === "trouble" ? "bad" : "meta"}">${esc(cap(b.said || b.state))}</span>
+        ${b.owner !== "local" ? `<span class="meta">For ${esc(b.owner)}</span>` : ""}</span></div>`).join("") +
+      `<p class="meta">A new mail knocks on its name: a watch can listen for it (who it is from,
         the subject) or be woken by it to look at once.</p>`
-      : `<p class="hint">A mail folder kept open (IMAP IDLE) tells Prahari the moment mail
+      : `<p class="meta">A mail folder kept open (IMAP IDLE) tells Prahari the moment mail
         lands, instead of a look every half hour. Add the mail account in Setu first (its
         page's <b>Mail (IMAP)</b> card, or <code>setu connect mail --as work …</code>: the
         app password stays there), then here: <code>prahari mailbox add work-mail
@@ -688,21 +752,17 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
   }
 
   $("watches").addEventListener("click", async (e) => {
-    const btn = e.target.closest("button[data-act], .open-last"); if (!btn) return;
-    const row = btn.closest(".watch"); const id = row.dataset.id;
+    const btn = e.target.closest("button[data-act]"); if (!btn) return;
+    const row = btn.closest(".item"); const id = row.dataset.id;
     const name = row.querySelector(".name").textContent;
     try {
       const act = btn.dataset.act;
       if (act === "looks" || act === "last") {
         lookingAt = { id, name }; openFirst = act === "last";
-        await looks(); $("looks").scrollIntoView({ behavior: "smooth" }); return; }
+        await looks(); show("lately"); return; }
       if (act === "mend") { mending = mending === id ? null : id; await list(); return; }
       if (act === "delete" && !confirm(`Delete "${name}", its looks and what it saw?`)) return;
-      if (act === "delete") await api("DELETE", `watches/${id}`);
-      else if (act === "every") {
-        // how often alone: what it saw is kept (watches.update)
-        await api("PATCH", `watches/${id}`, { every: row.querySelector(".every-box").value.trim() });
-      }
+      if (act === "delete") { await api("DELETE", `watches/${id}`); mending = null; }
       else await api("POST", `watches/${id}/${act}`);
       if (act === "look") btn.textContent = "Looking…";
       await refresh();
@@ -713,13 +773,17 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
   // -- the form ------------------------------------------------------------
   const form = $("new");
   wireThen(form, null);
+  const how = () => form.elements.how.value;
+  const showHow = () => ["check", "listen", "sense"].forEach((x) =>
+    form.querySelector(".how-" + x).classList.toggle("hidden", how() !== x));
+  form.querySelectorAll('input[name="how"]').forEach((x) => x.addEventListener("change", showHow));
   $("new-open").onclick = () => { form.classList.remove("hidden"); form.name.focus(); };
   $("new-close").onclick = () => form.classList.add("hidden");
   const short = (text) => text.trim().startsWith("{") ? JSON.parse(text) : text.trim();
   function recipe() {
     const f = form.elements, out = {};
-    if (f.listen.value.trim()) out.listen = f.listen.value.trim();
-    else if (f.sense.value.trim()) out.sense = f.sense.value.trim();
+    if (how() === "listen") out.listen = f.listen.value.trim();
+    else if (how() === "sense") out.sense = f.sense.value;
     else out.check = { tool: f.tool.value.trim(), args: f.args.value.trim() ? JSON.parse(f.args.value) : {} };
     out.pick = pickOf(f.pick.value); out.when = whenOf(f.when.value);
     if (out.check) out.every = f.every.value.trim() || "1h";
@@ -766,7 +830,7 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
         await api("POST", "watches", { ...body, untried: true });
       }
       form.reset(); form.classList.add("hidden"); $("tried").classList.add("hidden");
-      form.elements.then_kind[0].dispatchEvent(new Event("change"));
+      form.elements.then_kind[0].dispatchEvent(new Event("change")); showHow();
       await refresh();
     } catch (err) { fail(err); }
   };
@@ -774,7 +838,8 @@ form.new.mend input, form.new.mend textarea { background: var(--sheet); }
   async function refresh() {
     $("error").classList.add("hidden");
     await senses();          // names first: watches show which reading they sense
-    await Promise.all([status(), list()]);
+    await list();             // then the line over them, which counts them
+    await status();
     await looks();
   }
   if (!token) { $("no-token").classList.remove("hidden"); return; }

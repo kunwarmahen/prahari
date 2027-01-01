@@ -430,7 +430,7 @@ month.
 **What happened to it.** Each reading says how it came (its clock, by
 hand, asked for fresh, sent in, or nothing came in time) and what every
 watch on it decided, so *"why didn't my guestroom watch fire?"* has one
-answer: **Readings** under each indriya on this page and on Yantra's
+answer: **History** under each reading on this page, **Readings** on Yantra's
 Watches panel, `/indriyas 2` in a chat, `read_indriya` for the agent
 ([notes/09](notes/09-what-happened-to-a-reading.md)). Readings from before
 looks kept which one they judged show their watches *matched by time*.
@@ -719,30 +719,38 @@ banned for them.
 
 ### The page
 
-`prahari serve` serves a page at the address it prints: every watch in
-words, when it looks next and what it saw last, with **Look now**, an
-**every** box and **Save** to change how often it looks (30m, 3h, 1d;
-no less than 5 minutes), **Pause** / **Resume**, **Mend**, **Looks** (its
-history) and **Delete**. **Mend** opens the watch's own words in boxes
-(name, what it's for, the thing, its check, pick, test, then, how many a
-day) and saves only what you changed. Change the number in its test, 70
-to 80, and the name and words that said 70 say 80 too, in the boxes,
-before you save; a box you typed in yourself is left as you typed it
-([notes/13](notes/13-a-name-that-says-its-line.md)).
-A watch that senses an indriya says which (*senses: outside-temp*) and has
-no **Look now** or **every** of its own; **Indriyas** lists each reading
-with its value, how old it is, which watches sense it, **Read now** and
-**Pause** / **Resume**.
-Every look opens on a click: why it was quiet, told you or failed, what
-went wrong, the check, the pick and what it picked out, what happened
-then, and what the check answered; a watch's **last:** line opens its
-newest look. Then the
-inlet's address, its key behind **Show**, and the body for MacroDroid;
-and **Lately**, the last looks across all watches. **New watch** writes
-one by hand, and **Try it** looks once and says what it sees before
-anything is saved.
+`prahari serve` serves a page at the address it prints, in four views.
 
-![Prahari's page: three watches -- a price under a line, mail from the bank and Mum on WhatsApp at the inlet -- then the inlet's address and key, the mailboxes, and the latest looks, the newest opened to why it was quiet and what it looked with](docs/page.png)
+**Watches** has a row for each: what it's for, what it last saw, when it
+tells you, and its last twenty looks hanging from the line (short for
+nothing to tell, long and green when it happened, longest and red when it
+couldn't look). Each has **Look now**, **Pause** / **Resume**, **Change**
+and **History**. **Change** opens the watch's own words in boxes (name,
+what it's for, the thing, its check, how often, pick, test, then, how many
+a day) and saves only what you changed; **Delete** is in there too. Change
+the number in its test, 70 to 80, and the name and words that said 70 say
+80 too, in the boxes, before you save; a box you typed in yourself is left
+as you typed it ([notes/13](notes/13-a-name-that-says-its-line.md)). **New
+watch** writes one by hand: it looks every so often, a phone or a service
+tells it, or it uses a reading. **Try it** looks once and says what it
+sees before anything is saved.
+
+**Readings** lists each indriya with its value, how old it is and which
+watches use it, with **Read now**, **Pause** / **Resume** and **History**.
+**New from a template** adds one somebody already wrote.
+
+**Lately** is every look, newest first, or one watch's (its **History**,
+or the line under its looks). Each opens on a click: why it was quiet,
+told you or failed, what went wrong, the check, the pick and what it
+picked out, what happened then, and what the check answered.
+
+**Phones and mail** has the inlet's address, its key behind **Show**, the
+body for MacroDroid, and the mailboxes kept open.
+
+Opened from Sarathi's page, it has Sarathi's menu beside it
+([notes/15](notes/15-the-houses-look.md)).
+
+![Prahari's page: the house's menu at the left, then a row for each watch with what it's for, what it last saw, when it tells you, and its last looks hanging from the line, grey for quiet, green for the one that happened and red for the ones that couldn't look](docs/page.png)
 
 It listens on localhost only (`--host` to change that), and every API
 request needs the page's token, for the reason Samay's page gives: any
@@ -870,7 +878,7 @@ items for a `new` watch. The routine tells the person what it did, so
 the watch sends nothing of its own; one that didn't start is told, with
 why. A watch either asks the agent or starts a routine, never both
 ([notes/10](notes/10-then-a-routine.md)). On the page, **New watch** and
-**Mend** ask *Then ask the agent* or *Then start one of my routines*;
+**Change** ask *Then ask the agent* or *Then start one of my routines*;
 the second lists the computer's routines from Vidhi with their blanks,
 and a blank you fill becomes the watch's own. Vidhi's card and
 `/routines on N READING below 35` in a chat make the same watch from the
@@ -993,7 +1001,8 @@ src/prahari/
 │                (keys of their own, one a person, that can only knock; a
 │                Pub/Sub push unwrapped; 60 knocks a minute); the inlet
 │                alone on a port of its own, for the public road
-├── static/      the page: one file and its icon, nothing fetched
+├── static/      the page (index.html), the look and menu it shares with the
+│                house (house.css, house.js, fonts/: notes/15), its icon
 deploy/
 └── public-inlet-tailscale.sh   the inlet alone on a public HTTPS name (Funnel)
 ├── mcp.py       the agent's tools, for one person (stdio MCP, by hand)

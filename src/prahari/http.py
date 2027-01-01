@@ -32,7 +32,7 @@
 
 A TOKEN, ALWAYS, as Samay's page has: any web page you visit can send a
 request to 127.0.0.1, so every ``/api`` call carries ``Authorization:
-Bearer``. The page itself is a static file and carries no data.
+Bearer``. The page itself is a few static files and carries no data.
 
 THE INLET HAS A KEY OF ITS OWN, AND IT CAN ONLY KNOCK. The inlet's key
 goes into other people's software -- MacroDroid on a phone, a Home
@@ -469,12 +469,19 @@ def public_inlet() -> str:
     return raw.rstrip("/") + "/" if raw else ""
 
 
-def page() -> bytes:
-    return files("prahari").joinpath("static/index.html").read_bytes()
+#: The page's files, each by the address it is served at: nothing else in
+#: the folder is, and nothing is asked of anyone else.
+STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
+          "/index.html": ("index.html", "text/html; charset=utf-8"),
+          "/house.css": ("house.css", "text/css; charset=utf-8"),
+          "/house.js": ("house.js", "text/javascript; charset=utf-8"),
+          "/favicon.svg": ("favicon.svg", "image/svg+xml"),
+          **{f"/fonts/{n}.woff2": (f"fonts/{n}.woff2", "font/woff2")
+             for n in ("mulish", "cormorant", "tiro-titles", "noto-hindi")}}
 
 
-def favicon() -> bytes:
-    return files("prahari").joinpath("static/favicon.svg").read_bytes()
+def static(name: str) -> bytes:
+    return files("prahari").joinpath("static", name).read_bytes()
 
 
 class PrahariServer:
@@ -531,11 +538,12 @@ def _handler(server: PrahariServer):
         def log_message(self, *args):
             pass
 
-        def _send(self, status: int, body: bytes, kind: str) -> None:
+        def _send(self, status: int, body: bytes, kind: str,
+                  keep: str = "no-store") -> None:
             self.send_response(status)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", keep)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)
@@ -556,10 +564,10 @@ def _handler(server: PrahariServer):
                 if url.path.startswith("/inlet/"):
                     return self._inlet(method, url)
                 return self._json(404, {"detail": "not found"})
-            if method == "GET" and url.path in ("/", "/index.html"):
-                return self._send(200, page(), "text/html; charset=utf-8")
-            if method == "GET" and url.path == "/favicon.svg":
-                return self._send(200, favicon(), "image/svg+xml")
+            if method == "GET" and url.path in STATIC:
+                name, kind = STATIC[url.path]
+                return self._send(200, static(name), kind,
+                                  "max-age=604800" if kind == "font/woff2" else "no-store")
             if url.path.startswith("/inlet/"):
                 return self._inlet(method, url)
             if not url.path.startswith("/api/"):

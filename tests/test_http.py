@@ -10,6 +10,7 @@ the API answers nobody, because any web page can send a request to
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -78,6 +79,44 @@ class TestTheToken:
         server, _, _ = served
         with urllib.request.urlopen(server.url, timeout=10) as response:
             assert b"<title>Prahari</title>" in response.read()
+
+
+    def test_everything_the_page_names_is_served_from_here(self, served):
+        # Its look, its menu and its fonts are this program's own files:
+        # nothing is fetched from anywhere else, and nothing else is served.
+        server, _, _ = served
+
+        def get(name):
+            with urllib.request.urlopen(server.url.rstrip("/") + name, timeout=10) as res:
+                return res.headers, res.read()
+        page = get("/")[1].decode()
+        css = get("/house.css")[1].decode()
+        named = (re.findall(r'(?:href|src)="([^"#]+)"', page)
+                 + re.findall(r'url\("([^"]+)"\)', css))
+        assert {"house.css", "house.js", "favicon.svg", "fonts/mulish.woff2"} <= set(named)
+        assert not [n for n in named if "//" in n]
+        for name in named:
+            headers, body = get("/" + name)
+            assert body
+            if name.endswith(".woff2"):
+                assert headers["Content-Type"] == "font/woff2" and body[:4] == b"wOF2"
+        with pytest.raises(urllib.error.HTTPError) as refused:
+            get("/fonts/OFL.txt")
+        refused.value.close()
+
+    def test_the_public_road_serves_none_of_the_page(self, served):
+        # The inlet alone is what the internet may reach (--inlet-port).
+        server, _, _ = served
+        public = PrahariServer(server.api, TOKEN, KEY, port=0, inlet_only=True)
+        public.start()
+        try:
+            for name in ("/", "/house.js", "/house.css", "/favicon.svg", "/fonts/mulish.woff2"):
+                with pytest.raises(urllib.error.HTTPError) as refused:
+                    urllib.request.urlopen(public.url.rstrip("/") + name, timeout=10)
+                refused.value.close()
+                assert refused.value.code == 404
+        finally:
+            public.stop()
 
 
 class TestTheApi:
