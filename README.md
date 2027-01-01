@@ -235,6 +235,20 @@ number would be refused as the same watch. Use the entity id your Home
 Assistant shows for the thermostat. Change a line later with `prahari
 edit ID --when 'above 72'`, rather than adding the watch again.
 
+**The same pair with no model.** With [Vidhi](https://github.com/kunwarmahen/vidhi)
+here, its ready-made `set-thermostat` makes the change, looks again to
+see that it happened, and tells you. The outside temperature is a reading
+both watches share (`outside-temp`):
+
+```bash
+vidhi install set-thermostat --input home=home \
+  --input thing=climate.guestroom_thermostat --input name=Guestroom
+prahari add "Guestroom heat below 60" --sense outside-temp --when 'below 60' \
+  --routine set-thermostat --input mode=heat
+prahari add "Guestroom cool above 70" --sense outside-temp --when 'above 70' \
+  --routine set-thermostat --input mode=cool
+```
+
 A `--runner dvara` watch asks Dvara for its agents when it is made, so
 `add` needs `PRAHARI_DVARA_URL` and `PRAHARI_DVARA_TOKEN` in the shell
 it runs in. When Prahari runs in Sarathi's containers and you type at
