@@ -187,7 +187,7 @@ input[type=radio] { accent-color: var(--accent-ink); width: 18px; height: 18px; 
       <button class="btn link" type="button" id="new-close">Cancel</button></div>
   </form>
   <div class="heads hidden" id="heads" aria-hidden="true"><span>Watch</span><span>Last saw</span><span>Tells you when</span><span>Its last looks</span></div>
-  <div id="watches"><p class="empty">Loading…</p></div>
+  <div id="all-watches"><p class="empty">Loading…</p></div>
   <ul class="legend meta hidden" id="legend" aria-label="What the marks mean">
     <li><span class="tick quiet"></span>Nothing to tell</li>
     <li><span class="tick fired"></span>It happened</li>
@@ -375,13 +375,13 @@ input[type=radio] { accent-color: var(--accent-ink); width: 18px; height: 18px; 
       input.value = text;
     }
   }
-  $("watches").addEventListener("input", (e) => {
+  $("all-watches").addEventListener("input", (e) => {
     const f = e.target.closest("form.mend"); if (!f) return;
     const w = byId[f.dataset.mend];
     if (["name", "asked", "thing"].includes(e.target.name)) e.target.dataset.typed = "1";
     if (["when", "pick"].includes(e.target.name)) carryNumbers(f, w);
   });
-  $("watches").addEventListener("submit", async (e) => {
+  $("all-watches").addEventListener("submit", async (e) => {
     const f = e.target.closest("form.mend"); if (!f) return;
     e.preventDefault();
     const w = byId[f.dataset.mend], el = f.elements, body = {};
@@ -495,7 +495,7 @@ input[type=radio] { accent-color: var(--accent-ink); width: 18px; height: 18px; 
     // a Mend form being typed in stays as it is until saved or closed
     if (mending && document.querySelector(`form.mend[data-mend="${CSS.escape(mending)}"]`)) return;
     await getStrips(watches);
-    const box = $("watches");
+    const box = $("all-watches");
     $("heads").classList.toggle("hidden", !watches.length);
     $("legend").classList.toggle("hidden", !watches.length);
     if (!watches.length) {
@@ -751,7 +751,7 @@ input[type=radio] { accent-color: var(--accent-ink); width: 18px; height: 18px; 
         --account mail:work</code>.</p>`;
   }
 
-  $("watches").addEventListener("click", async (e) => {
+  $("all-watches").addEventListener("click", async (e) => {
     const btn = e.target.closest("button[data-act]"); if (!btn) return;
     const row = btn.closest(".item"); const id = row.dataset.id;
     const name = row.querySelector(".name").textContent;
