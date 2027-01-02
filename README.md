@@ -1021,7 +1021,7 @@ deploy/
 
 The watch, its rules, indriyas, the inlet, mailboxes kept open, Gmail's
 push, the inlet alone for the public road, the page and the agent's
-tools work, and are covered by 358 tests. The API is not stable.
+tools work, and are covered by 360 tests. The API is not stable.
 
 Run for real: a watch on a real mail account, made from the chat,
 fired and woke the agent; an `ask` watch's question, as it sends it,
@@ -1050,3 +1050,6 @@ uv run pytest -q          # offline: a fake caller, a fake runner, a fake
                           #   on local sockets, prahari mcp as a real process,
                           #   a small mail server for IDLE, and a fake Dvara
 ```
+
+GitHub runs the same on every push and pull request, on a clean machine with
+no key and no model; a failed run says which test broke on its own page.
